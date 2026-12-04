@@ -531,7 +531,7 @@
 <!-- BGM · "Hark! The Herald Angels Sing Jazz Piano" by Music_For_Videos (Pixabay)
      https://pixabay.com/music/traditional-jazz-hark-the-herald-angels-sing-jazz-piano-172271/
      Free for use under the Pixabay Content License (로열티 프리 · 출처 표기 의무 없음) -->
-<audio id="bgm" src="assets/bgm.mp3" autoplay loop preload="auto" playsinline aria-hidden="true"></audio>
+<audio id="bgm" src="assets/bgm.mp3?v=2" autoplay loop preload="auto" playsinline aria-hidden="true"></audio>
 <div class="stage">
   <p class="side side-left" aria-hidden="true">SAVE THE DATE</p>
   <p class="side side-right" aria-hidden="true">SEOUL GANGNAM CHURCH</p>
@@ -681,7 +681,7 @@
     if (!audio) return;
 
     var GESTURES = ['pointerdown','touchstart','click','keydown'];
-    var TARGET = 0.5;          // 데스크톱·안드로이드에서의 은은한 배경 음량
+    var TARGET = 1.0;          // 음원 파일 자체를 은은한 수준(-13 dB)으로 낮췄으므로 기기별 추가 감쇠 없이 원음량 사용
     var started = false;
     var faded = false;
 
@@ -694,7 +694,7 @@
     function fadeIn(){
       if (faded) return;
       faded = true;
-      // iOS는 volume 지정을 무시하므로, 그런 기기에서는 원래 음량으로 재생된다.
+      // iOS는 volume 지정을 무시하지만, 파일 자체가 낮은 음량이라 어느 기기에서나 같은 크기로 들린다.
       try {
         audio.volume = 0;
         var t0 = Date.now();
