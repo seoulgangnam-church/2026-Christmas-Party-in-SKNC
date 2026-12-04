@@ -528,6 +528,10 @@
 </style>
 </head>
 <body>
+<!-- BGM · "Hark! The Herald Angels Sing Jazz Piano" by Music_For_Videos (Pixabay)
+     https://pixabay.com/music/traditional-jazz-hark-the-herald-angels-sing-jazz-piano-172271/
+     Free for use under the Pixabay Content License (로열티 프리 · 출처 표기 의무 없음) -->
+<audio id="bgm" src="assets/bgm.mp3" autoplay loop preload="auto" playsinline aria-hidden="true"></audio>
 <div class="stage">
   <p class="side side-left" aria-hidden="true">SAVE THE DATE</p>
   <p class="side side-right" aria-hidden="true">SEOUL GANGNAM CHURCH</p>
@@ -669,6 +673,69 @@
 
   </main>
 </div>
+
+<script>
+  /* ── BGM: 바로 자동재생 시도 → 브라우저 정책으로 막히면 첫 터치/클릭에서 재생 ── */
+  (function(){
+    var audio = document.getElementById('bgm');
+    if (!audio) return;
+
+    var GESTURES = ['pointerdown','touchstart','click','keydown'];
+    var TARGET = 0.5;          // 데스크톱·안드로이드에서의 은은한 배경 음량
+    var started = false;
+    var faded = false;
+
+    function clearGestures(){
+      for (var i = 0; i < GESTURES.length; i++){
+        document.removeEventListener(GESTURES[i], onGesture, true);
+      }
+    }
+
+    function fadeIn(){
+      if (faded) return;
+      faded = true;
+      // iOS는 volume 지정을 무시하므로, 그런 기기에서는 원래 음량으로 재생된다.
+      try {
+        audio.volume = 0;
+        var t0 = Date.now();
+        var timer = setInterval(function(){
+          var p = Math.min(1, (Date.now() - t0) / 1400);
+          audio.volume = TARGET * p;
+          if (p >= 1) clearInterval(timer);
+        }, 60);
+      } catch(e){}
+    }
+
+    function markStarted(){
+      started = true;
+      clearGestures();
+      fadeIn();
+    }
+
+    function onGesture(){
+      if (started) return;
+      var p = audio.play();
+      if (p && typeof p.then === 'function'){
+        p.then(markStarted).catch(function(){});
+      } else {
+        markStarted();
+      }
+    }
+
+    audio.addEventListener('playing', markStarted);
+    audio.volume = TARGET;
+
+    var attempt = audio.play();
+    if (attempt && typeof attempt.then === 'function'){
+      attempt.catch(function(){
+        // 자동재생 차단(NotAllowedError 등) → 사용자의 첫 제스처를 기다린다.
+        for (var i = 0; i < GESTURES.length; i++){
+          document.addEventListener(GESTURES[i], onGesture, { capture:true, passive:true });
+        }
+      });
+    }
+  })();
+</script>
 
 <script>
   (function(){
